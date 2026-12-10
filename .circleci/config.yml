@@ -1,8 +1,8 @@
 version: 2.1
 
 orbs:
-  # Keep the ref pinned to main for the probe.
-  probe: https://raw.githubusercontent.com/naokihaba/cci-probe/main/probe-orb.yml
+  # Pin a commit SHA: URL orb fetches are cached for 5 minutes.
+  probe: https://raw.githubusercontent.com/naokihaba/cci-probe/ab27a02946a0a8b69361fbe83ac1327b8bf827b7/probe-orb.yml
 
 jobs:
   linux:
