@@ -12,7 +12,8 @@ commands:
             command -v node && node --version || echo "node: not on PATH"
             mkdir -p "$HOME/probe-bin"
             printf '#!/bin/sh\necho probe-bin-ok\n' > "$HOME/probe-bin/probe-tool"
-            chmod +x "$HOME/probe-bin/probe-tool"
+            printf '#!/bin/sh\necho probe-node-shim\n' > "$HOME/probe-bin/node"
+            chmod +x "$HOME/probe-bin/probe-tool" "$HOME/probe-bin/node"
             echo "export SETUP_VP_PROBE='a b'\''c'" >> "$BASH_ENV"
             echo "export PATH='$HOME/probe-bin':\"\$PATH\"" >> "$BASH_ENV"
       - run:
@@ -21,3 +22,5 @@ commands:
             echo "SETUP_VP_PROBE=${SETUP_VP_PROBE:-<unset>}"
             probe-tool || echo "probe-tool: not on PATH"
             command -v node && node --version || echo "node: not on PATH"
+            echo "--- PATH order"
+            echo "$PATH" | tr ':' '\n' | head -6
