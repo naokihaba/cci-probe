@@ -1,0 +1,24 @@
+version: 2.1
+
+orbs:
+  # Keep the ref pinned to main for the probe.
+  probe: https://raw.githubusercontent.com/naokihaba/cci-probe/main/probe-orb.yml
+
+jobs:
+  linux:
+    docker:
+      - image: cimg/node:24.11
+    steps:
+      - probe/probe
+  macos:
+    macos:
+      xcode: "27.2"
+    resource_class: m4pro.medium
+    steps:
+      - probe/probe
+
+workflows:
+  probe:
+    jobs:
+      - linux
+      - macos

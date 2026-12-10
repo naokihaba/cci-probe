@@ -1,0 +1,23 @@
+version: 2.1
+description: Probe orb for setup-vp CircleCI E2E checks.
+commands:
+  probe:
+    description: Print shell, Node.js, and BASH_ENV behavior.
+    steps:
+      - run:
+          name: Shell and Node.js
+          command: |
+            echo "shell=$0 login=$(shopt -q login_shell && echo yes || echo no)"
+            echo "BASH_ENV=${BASH_ENV:-<unset>}"
+            command -v node && node --version || echo "node: not on PATH"
+            mkdir -p "$HOME/probe-bin"
+            printf '#!/bin/sh\necho probe-bin-ok\n' > "$HOME/probe-bin/probe-tool"
+            chmod +x "$HOME/probe-bin/probe-tool"
+            echo "export SETUP_VP_PROBE='a b'\''c'" >> "$BASH_ENV"
+            echo "export PATH='$HOME/probe-bin':\"\$PATH\"" >> "$BASH_ENV"
+      - run:
+          name: Next step reads BASH_ENV
+          command: |
+            echo "SETUP_VP_PROBE=${SETUP_VP_PROBE:-<unset>}"
+            probe-tool || echo "probe-tool: not on PATH"
+            command -v node && node --version || echo "node: not on PATH"
