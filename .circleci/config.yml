@@ -2,14 +2,14 @@ version: 2.1
 
 orbs:
   # Pin a commit SHA: URL orb fetches are cached for 5 minutes.
-  setup-vp: https://raw.githubusercontent.com/voidzero-dev/setup-vp/5ede4231b3499dc2b2b2628388f0c84b9532b10c/circleci/setup-vp.yml
+  setup-vp: https://raw.githubusercontent.com/voidzero-dev/setup-vp/117d46f19628e4b2f8fa8605f4aaeb35bc58cebe/circleci/setup-vp.yml
 
 commands:
   check:
     steps:
       - checkout
       - setup-vp/setup:
-          setup-ref: 5ede4231b3499dc2b2b2628388f0c84b9532b10c
+          setup-ref: 117d46f19628e4b2f8fa8605f4aaeb35bc58cebe
           cache: true
       - run:
           name: Check Vite+ in a later step
@@ -20,7 +20,35 @@ commands:
             echo "SETUP_VP_CACHE_HIT=$SETUP_VP_CACHE_HIT"
             node -e "console.log('is-number:', require('is-number')(5))"
 
+  check-auth:
+    steps:
+      - checkout
+      - setup-vp/setup:
+          setup-ref: 117d46f19628e4b2f8fa8605f4aaeb35bc58cebe
+          registry-url: https://registry.npmjs.org
+          run-install: "false"
+      - run:
+          name: Check the placeholder token and a token that a command sets
+          command: |
+            echo "step: $NODE_AUTH_TOKEN"
+            test "$NODE_AUTH_TOKEN" = "XXXXX-XXXXX-XXXXX-XXXXX"
+            printf '%s\n' '#!/usr/bin/env bash' 'echo "nested script: $NODE_AUTH_TOKEN"' 'test "$NODE_AUTH_TOKEN" = "$1"' > /tmp/nested.sh
+            chmod +x /tmp/nested.sh
+            /tmp/nested.sh "XXXXX-XXXXX-XXXXX-XXXXX"
+            NODE_AUTH_TOKEN=test-value /tmp/nested.sh test-value
+
 jobs:
+  auth-linux:
+    docker:
+      - image: cimg/node:24.11
+    steps:
+      - check-auth
+  auth-macos:
+    macos:
+      xcode: "27.2"
+    resource_class: m4pro.medium
+    steps:
+      - check-auth
   linux:
     docker:
       - image: cimg/node:24.11
@@ -38,3 +66,5 @@ workflows:
     jobs:
       - linux
       - macos
+      - auth-linux
+      - auth-macos
