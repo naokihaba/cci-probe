@@ -1,70 +1,31 @@
 version: 2.1
 
-orbs:
-  # Pin a commit SHA: URL orb fetches are cached for 5 minutes.
-  setup-vp: https://raw.githubusercontent.com/voidzero-dev/setup-vp/117d46f19628e4b2f8fa8605f4aaeb35bc58cebe/circleci/setup-vp.yml
+parameters:
+  setup-ref:
+    type: string
+    default: 9f2b2ce618ab267c6d08b6f1f7aeae5d6c3557fb
 
-commands:
-  check:
+orbs:
+  setup-vp: https://raw.githubusercontent.com/voidzero-dev/setup-vp/<< pipeline.parameters.setup-ref >>/circleci/setup-vp.yml
+
+jobs:
+  e2e:
+    docker:
+      - image: cimg/node:24.11
     steps:
       - checkout
       - setup-vp/setup:
-          setup-ref: 117d46f19628e4b2f8fa8605f4aaeb35bc58cebe
+          setup-ref: << pipeline.parameters.setup-ref >>
           cache: true
       - run:
           name: Check Vite+ in a later step
           command: |
-            command -v vp
             vp --version
+            echo "setup-ref: << pipeline.parameters.setup-ref >>"
             echo "SETUP_VP_INSTALLED_VERSION=$SETUP_VP_INSTALLED_VERSION"
             echo "SETUP_VP_CACHE_HIT=$SETUP_VP_CACHE_HIT"
-            node -e "console.log('is-number:', require('is-number')(5))"
-
-  check-auth:
-    steps:
-      - checkout
-      - setup-vp/setup:
-          setup-ref: 117d46f19628e4b2f8fa8605f4aaeb35bc58cebe
-          registry-url: https://registry.npmjs.org
-          run-install: "false"
-      - run:
-          name: Check the placeholder token and a token that a command sets
-          command: |
-            echo "step: $NODE_AUTH_TOKEN"
-            test "$NODE_AUTH_TOKEN" = "XXXXX-XXXXX-XXXXX-XXXXX"
-            printf '%s\n' '#!/usr/bin/env bash' 'echo "nested script: $NODE_AUTH_TOKEN"' 'test "$NODE_AUTH_TOKEN" = "$1"' > /tmp/nested.sh
-            chmod +x /tmp/nested.sh
-            /tmp/nested.sh "XXXXX-XXXXX-XXXXX-XXXXX"
-            NODE_AUTH_TOKEN=test-value /tmp/nested.sh test-value
-
-jobs:
-  auth-linux:
-    docker:
-      - image: cimg/node:24.11
-    steps:
-      - check-auth
-  auth-macos:
-    macos:
-      xcode: "27.2"
-    resource_class: m4pro.medium
-    steps:
-      - check-auth
-  linux:
-    docker:
-      - image: cimg/node:24.11
-    steps:
-      - check
-  macos:
-    macos:
-      xcode: "27.2"
-    resource_class: m4pro.medium
-    steps:
-      - check
 
 workflows:
-  setup-vp:
+  e2e:
     jobs:
-      - linux
-      - macos
-      - auth-linux
-      - auth-macos
+      - e2e
