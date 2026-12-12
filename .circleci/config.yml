@@ -12,6 +12,15 @@ commands:
           setup-ref: ad5f1d9f871b14eb1f5472bfa7779216b274ed99
           cache: true
       - run:
+          name: Debug boolean environment values
+          environment:
+            DEBUG_BOOL: true
+            DEBUG_STR: "true"
+          command: |
+            printf 'DEBUG_BOOL=[%s] DEBUG_STR=[%s]\n' "$DEBUG_BOOL" "$DEBUG_STR"
+            ls -la .setup-vp || true
+            grep -o '^export [A-Z_]*' "$BASH_ENV" || true
+      - run:
           name: Check Vite+ in a later step
           command: |
             command -v vp
