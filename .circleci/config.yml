@@ -2,24 +2,15 @@ version: 2.1
 
 orbs:
   # Pin a commit SHA: URL orb fetches are cached for 5 minutes.
-  setup-vp: https://raw.githubusercontent.com/voidzero-dev/setup-vp/ad5f1d9f871b14eb1f5472bfa7779216b274ed99/circleci/setup-vp.yml
+  setup-vp: https://raw.githubusercontent.com/voidzero-dev/setup-vp/8d28d8598861af0b2c646177f1646ae0ec60b4f6/circleci/setup-vp.yml
 
 commands:
   check:
     steps:
       - checkout
       - setup-vp/setup:
-          setup-ref: ad5f1d9f871b14eb1f5472bfa7779216b274ed99
+          setup-ref: 8d28d8598861af0b2c646177f1646ae0ec60b4f6
           cache: true
-      - run:
-          name: Debug boolean environment values
-          environment:
-            DEBUG_BOOL: true
-            DEBUG_STR: "true"
-          command: |
-            printf 'DEBUG_BOOL=[%s] DEBUG_STR=[%s]\n' "$DEBUG_BOOL" "$DEBUG_STR"
-            ls -la .setup-vp || true
-            grep -o '^export [A-Z_]*' "$BASH_ENV" || true
       - run:
           name: Check Vite+ in a later step
           command: |
