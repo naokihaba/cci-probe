@@ -2,23 +2,39 @@ version: 2.1
 
 orbs:
   # Pin a commit SHA: URL orb fetches are cached for 5 minutes.
-  probe: https://raw.githubusercontent.com/naokihaba/cci-probe/ab27a02946a0a8b69361fbe83ac1327b8bf827b7/probe-orb.yml
+  setup-vp: https://raw.githubusercontent.com/voidzero-dev/setup-vp/ad5f1d9f871b14eb1f5472bfa7779216b274ed99/circleci/setup-vp.yml
+
+commands:
+  check:
+    steps:
+      - checkout
+      - setup-vp/setup:
+          setup-ref: ad5f1d9f871b14eb1f5472bfa7779216b274ed99
+          cache: true
+      - run:
+          name: Check Vite+ in a later step
+          command: |
+            command -v vp
+            vp --version
+            echo "SETUP_VP_VERSION=$SETUP_VP_VERSION"
+            echo "SETUP_VP_CACHE_HIT=$SETUP_VP_CACHE_HIT"
+            node -e "console.log('is-number:', require('is-number')(5))"
 
 jobs:
   linux:
     docker:
       - image: cimg/node:24.11
     steps:
-      - probe/probe
+      - check
   macos:
     macos:
       xcode: "27.2"
     resource_class: m4pro.medium
     steps:
-      - probe/probe
+      - check
 
 workflows:
-  probe:
+  setup-vp:
     jobs:
       - linux
       - macos
