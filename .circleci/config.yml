@@ -2,21 +2,21 @@ version: 2.1
 
 orbs:
   # Pin a commit SHA: URL orb fetches are cached for 5 minutes.
-  setup-vp: https://raw.githubusercontent.com/voidzero-dev/setup-vp/8d28d8598861af0b2c646177f1646ae0ec60b4f6/circleci/setup-vp.yml
+  setup-vp: https://raw.githubusercontent.com/voidzero-dev/setup-vp/5ede4231b3499dc2b2b2628388f0c84b9532b10c/circleci/setup-vp.yml
 
 commands:
   check:
     steps:
       - checkout
       - setup-vp/setup:
-          setup-ref: 8d28d8598861af0b2c646177f1646ae0ec60b4f6
+          setup-ref: 5ede4231b3499dc2b2b2628388f0c84b9532b10c
           cache: true
       - run:
           name: Check Vite+ in a later step
           command: |
             command -v vp
             vp --version
-            echo "SETUP_VP_VERSION=$SETUP_VP_VERSION"
+            echo "SETUP_VP_INSTALLED_VERSION=$SETUP_VP_INSTALLED_VERSION"
             echo "SETUP_VP_CACHE_HIT=$SETUP_VP_CACHE_HIT"
             node -e "console.log('is-number:', require('is-number')(5))"
 
